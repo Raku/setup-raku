@@ -2,9 +2,22 @@ name: 'Setup Raku environment'
 description: 'Setup a Raku environment'
 author: 'Raku community'
 inputs:
+  implementation:
+    description: 'Raku implementation to set up: rakudo, rakupp or mutsu'
+    default: 'rakudo'
+  version:
+    description: >-
+      Version of the chosen implementation, or "latest" (the default).
+      Examples: 2020.06 (rakudo), 5.11.0 (rakupp), 1.0.0 (mutsu)
   raku-version:
-    description: 'Version to use. Examples: 2020.06, 2020.05.1, latest'
-    default: 'latest'
+    description: 'Alias for "version". Examples: 2020.06, 2020.05.1, latest'
+outputs:
+  implementation:
+    description: 'The implementation that was set up'
+  version:
+    description: 'The version that was set up, e.g. the one "latest" resolved to'
+  path:
+    description: 'Directory the implementation was installed into'
 runs:
   using: 'node24'
   main: 'dist/index.js'

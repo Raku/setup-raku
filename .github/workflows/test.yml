@@ -20,3 +20,43 @@ jobs:
       - run: npm run build
       - run: npm run format-check
       - run: npm test
+
+  # Run the action itself, as committed in dist/, for every implementation.
+  self-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        implementation: [rakudo, rakupp, mutsu]
+        exclude:
+          # mutsu does not publish Windows builds
+          - os: windows-latest
+            implementation: mutsu
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: raku
+        uses: ./
+        with:
+          implementation: ${{ matrix.implementation }}
+      - run: raku -e "say 6 * 7"
+      - shell: bash
+        run: |
+          echo "implementation=${{ steps.raku.outputs.implementation }}"
+          echo "version=${{ steps.raku.outputs.version }}"
+          echo "path=${{ steps.raku.outputs.path }}"
+          test "${{ steps.raku.outputs.implementation }}" = "${{ matrix.implementation }}"
+          test -n "${{ steps.raku.outputs.version }}"
+
+  # Workflows written before the "implementation" input must keep working.
+  self-test-legacy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: raku
+        uses: ./
+        with:
+          raku-version: "2024.10"
+      - run: raku -e "say 6 * 7"
+      - run: zef --version
+      - run: test "${{ steps.raku.outputs.version }}" = "2024.10"

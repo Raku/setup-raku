@@ -1,22 +1,31 @@
 import * as core from "@actions/core";
 import * as exec from "@actions/exec";
-import * as os from "node:os";
-import * as installer from "./installer.js";
+import { getImplementation } from "./implementations/index.js";
+import { parseInputs } from "./inputs.js";
+import { install } from "./installer.js";
+import { detectPlatform } from "./platform.js";
 
 export async function run(): Promise<void> {
   try {
-    const version = core.getInput("raku-version") || "latest";
-    const platform =
-      os.platform() === "darwin"
-        ? "macos"
-        : os.platform() === "win32"
-          ? "win"
-          : "linux";
-    const arch = os.arch() === "arm64" ? "arm64" : "x86_64";
-    await installer.getRaku(version, platform, arch);
+    const inputs = parseInputs({
+      implementation: core.getInput("implementation"),
+      version: core.getInput("version"),
+      rakuVersion: core.getInput("raku-version"),
+    });
+    const implementation = getImplementation(inputs.implementation);
+    const { release, toolPath } = await install(
+      implementation,
+      inputs.version,
+      detectPlatform(),
+    );
 
-    core.startGroup("raku -V");
-    await exec.exec("raku", ["-V"]);
+    core.setOutput("implementation", release.implementation);
+    core.setOutput("version", release.version);
+    core.setOutput("path", toolPath);
+
+    const banner = ["raku", ...implementation.versionArgs].join(" ");
+    core.startGroup(banner);
+    await exec.exec("raku", [...implementation.versionArgs]);
     core.endGroup();
   } catch (error: unknown) {
     core.setFailed(error instanceof Error ? error.message : String(error));

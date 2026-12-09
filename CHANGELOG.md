@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+* Support alternative Raku implementations: new `implementation` input (`rakudo`, `rakupp`, `mutsu`) and `version` input. `raku-version` keeps working as an alias for `version`
+* Add `implementation`, `version` and `path` outputs
+* Verify SHA-256 checksums of rakupp and mutsu downloads
+
 ## v1.15.0 - 2026-10-29
 
 * Update npm dependencies

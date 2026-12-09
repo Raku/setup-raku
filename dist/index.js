@@ -1068,14 +1068,14 @@ var require_util = __commonJS({
         }
         const port = url.port != null ? url.port : url.protocol === "https:" ? 443 : 80;
         let origin = url.origin != null ? url.origin : `${url.protocol || ""}//${url.hostname || ""}:${port}`;
-        let path7 = url.path != null ? url.path : `${url.pathname || ""}${url.search || ""}`;
+        let path9 = url.path != null ? url.path : `${url.pathname || ""}${url.search || ""}`;
         if (origin[origin.length - 1] === "/") {
           origin = origin.slice(0, origin.length - 1);
         }
-        if (path7 && path7[0] !== "/") {
-          path7 = `/${path7}`;
+        if (path9 && path9[0] !== "/") {
+          path9 = `/${path9}`;
         }
-        return new URL(`${origin}${path7}`);
+        return new URL(`${origin}${path9}`);
       }
       if (!isHttpOrHttpsPrefixed(url.origin || url.protocol)) {
         throw new InvalidArgumentError("Invalid URL protocol: the URL must start with `http:` or `https:`.");
@@ -1526,39 +1526,39 @@ var require_diagnostics = __commonJS({
       });
       diagnosticsChannel.channel("undici:client:sendHeaders").subscribe((evt) => {
         const {
-          request: { method, path: path7, origin }
+          request: { method, path: path9, origin }
         } = evt;
-        debuglog("sending request to %s %s/%s", method, origin, path7);
+        debuglog("sending request to %s %s/%s", method, origin, path9);
       });
       diagnosticsChannel.channel("undici:request:headers").subscribe((evt) => {
         const {
-          request: { method, path: path7, origin },
+          request: { method, path: path9, origin },
           response: { statusCode }
         } = evt;
         debuglog(
           "received response to %s %s/%s - HTTP %d",
           method,
           origin,
-          path7,
+          path9,
           statusCode
         );
       });
       diagnosticsChannel.channel("undici:request:trailers").subscribe((evt) => {
         const {
-          request: { method, path: path7, origin }
+          request: { method, path: path9, origin }
         } = evt;
-        debuglog("trailers received from %s %s/%s", method, origin, path7);
+        debuglog("trailers received from %s %s/%s", method, origin, path9);
       });
       diagnosticsChannel.channel("undici:request:error").subscribe((evt) => {
         const {
-          request: { method, path: path7, origin },
+          request: { method, path: path9, origin },
           error: error2
         } = evt;
         debuglog(
           "request to %s %s/%s errored - %s",
           method,
           origin,
-          path7,
+          path9,
           error2.message
         );
       });
@@ -1607,9 +1607,9 @@ var require_diagnostics = __commonJS({
         });
         diagnosticsChannel.channel("undici:client:sendHeaders").subscribe((evt) => {
           const {
-            request: { method, path: path7, origin }
+            request: { method, path: path9, origin }
           } = evt;
-          debuglog("sending request to %s %s/%s", method, origin, path7);
+          debuglog("sending request to %s %s/%s", method, origin, path9);
         });
       }
       diagnosticsChannel.channel("undici:websocket:open").subscribe((evt) => {
@@ -1672,7 +1672,7 @@ var require_request = __commonJS({
     var kHandler = /* @__PURE__ */ Symbol("handler");
     var Request = class {
       constructor(origin, {
-        path: path7,
+        path: path9,
         method,
         body,
         headers,
@@ -1687,11 +1687,11 @@ var require_request = __commonJS({
         expectContinue,
         servername
       }, handler) {
-        if (typeof path7 !== "string") {
+        if (typeof path9 !== "string") {
           throw new InvalidArgumentError("path must be a string");
-        } else if (path7[0] !== "/" && !(path7.startsWith("http://") || path7.startsWith("https://")) && method !== "CONNECT") {
+        } else if (path9[0] !== "/" && !(path9.startsWith("http://") || path9.startsWith("https://")) && method !== "CONNECT") {
           throw new InvalidArgumentError("path must be an absolute URL or start with a slash");
-        } else if (invalidPathRegex.test(path7)) {
+        } else if (invalidPathRegex.test(path9)) {
           throw new InvalidArgumentError("invalid request path");
         }
         if (typeof method !== "string") {
@@ -1757,7 +1757,7 @@ var require_request = __commonJS({
         this.completed = false;
         this.aborted = false;
         this.upgrade = upgrade || null;
-        this.path = query ? buildURL(path7, query) : path7;
+        this.path = query ? buildURL(path9, query) : path9;
         this.origin = origin;
         this.idempotent = idempotent == null ? method === "HEAD" || method === "GET" : idempotent;
         this.blocking = blocking == null ? false : blocking;
@@ -4081,11 +4081,11 @@ var require_util2 = __commonJS({
     var { isUint8Array } = require("node:util/types");
     var { webidl } = require_webidl();
     var supportedHashes = [];
-    var crypto2;
+    var crypto3;
     try {
-      crypto2 = require("node:crypto");
+      crypto3 = require("node:crypto");
       const possibleRelevantHashes = ["sha256", "sha384", "sha512"];
-      supportedHashes = crypto2.getHashes().filter((hash) => possibleRelevantHashes.includes(hash));
+      supportedHashes = crypto3.getHashes().filter((hash) => possibleRelevantHashes.includes(hash));
     } catch {
     }
     function responseURL(response) {
@@ -4358,7 +4358,7 @@ var require_util2 = __commonJS({
       }
     }
     function bytesMatch(bytes, metadataList) {
-      if (crypto2 === void 0) {
+      if (crypto3 === void 0) {
         return true;
       }
       const parsedMetadata = parseMetadata(metadataList);
@@ -4373,7 +4373,7 @@ var require_util2 = __commonJS({
       for (const item of metadata) {
         const algorithm = item.algo;
         const expectedValue = item.hash;
-        let actualValue = crypto2.createHash(algorithm).update(bytes).digest("base64");
+        let actualValue = crypto3.createHash(algorithm).update(bytes).digest("base64");
         if (actualValue[actualValue.length - 1] === "=") {
           if (actualValue[actualValue.length - 2] === "=") {
             actualValue = actualValue.slice(0, -2);
@@ -5437,8 +5437,8 @@ var require_body = __commonJS({
     var { multipartFormDataParser } = require_formdata_parser();
     var random;
     try {
-      const crypto2 = require("node:crypto");
-      random = (max) => crypto2.randomInt(0, max);
+      const crypto3 = require("node:crypto");
+      random = (max) => crypto3.randomInt(0, max);
     } catch {
       random = (max) => Math.floor(Math.random(max));
     }
@@ -6450,7 +6450,7 @@ var require_client_h1 = __commonJS({
       return method !== "GET" && method !== "HEAD" && method !== "OPTIONS" && method !== "TRACE" && method !== "CONNECT";
     }
     function writeH1(client, request) {
-      const { method, path: path7, host, upgrade, blocking, reset } = request;
+      const { method, path: path9, host, upgrade, blocking, reset } = request;
       let { body, headers, contentLength } = request;
       const expectsPayload = method === "PUT" || method === "POST" || method === "PATCH" || method === "QUERY" || method === "PROPFIND" || method === "PROPPATCH";
       if (util2.isFormDataLike(body)) {
@@ -6531,7 +6531,7 @@ var require_client_h1 = __commonJS({
       if (blocking) {
         socket[kBlocking] = true;
       }
-      let header = `${method} ${path7} HTTP/1.1\r
+      let header = `${method} ${path9} HTTP/1.1\r
 `;
       if (typeof host === "string") {
         header += `host: ${host}\r
@@ -6861,7 +6861,7 @@ var require_client_h2 = __commonJS({
     "use strict";
     var assert = require("node:assert");
     var { errorMonitor } = require("node:events");
-    var { pipeline: pipeline2 } = require("node:stream");
+    var { pipeline: pipeline3 } = require("node:stream");
     var util2 = require_util();
     var {
       RequestContentLengthMismatchError,
@@ -7060,7 +7060,7 @@ var require_client_h2 = __commonJS({
     }
     function writeH2(client, request) {
       const session = client[kHTTP2Session];
-      const { method, path: path7, host, upgrade, expectContinue, signal, headers: reqHeaders } = request;
+      const { method, path: path9, host, upgrade, expectContinue, signal, headers: reqHeaders } = request;
       let { body } = request;
       if (upgrade) {
         util2.errorRequest(client, request, new Error("Upgrade not supported for H2"));
@@ -7157,7 +7157,7 @@ var require_client_h2 = __commonJS({
         });
         return true;
       }
-      headers[HTTP2_HEADER_PATH] = path7;
+      headers[HTTP2_HEADER_PATH] = path9;
       headers[HTTP2_HEADER_SCHEME] = "https";
       const expectsPayload = method === "PUT" || method === "POST" || method === "PATCH";
       if (body && typeof body.read === "function") {
@@ -7340,7 +7340,7 @@ var require_client_h2 = __commonJS({
     }
     function writeStream(abort, socket, expectsPayload, h2stream, body, client, request, contentLength) {
       assert(contentLength !== 0 || client[kRunning] === 0, "stream body cannot be pipelined");
-      const pipe = pipeline2(
+      const pipe = pipeline3(
         body,
         h2stream,
         (err) => {
@@ -7510,9 +7510,9 @@ var require_redirect_handler = __commonJS({
           return this.handler.onHeaders(statusCode, headers, resume, statusText);
         }
         const { origin, pathname, search } = util2.parseURL(new URL(this.location, this.opts.origin && new URL(this.opts.path, this.opts.origin)));
-        const path7 = search ? `${pathname}${search}` : pathname;
+        const path9 = search ? `${pathname}${search}` : pathname;
         this.opts.headers = cleanRequestHeaders(this.opts.headers, statusCode === 303, this.opts.origin !== origin);
-        this.opts.path = path7;
+        this.opts.path = path9;
         this.opts.origin = origin;
         this.opts.maxRedirections = 0;
         this.opts.query = null;
@@ -8751,10 +8751,10 @@ var require_proxy_agent = __commonJS({
         };
         const {
           origin,
-          path: path7 = "/",
+          path: path9 = "/",
           headers = {}
         } = opts;
-        opts.path = origin + path7;
+        opts.path = origin + path9;
         if (!("host" in headers) && !("Host" in headers)) {
           const { host } = new URL2(origin);
           headers.host = host;
@@ -10385,7 +10385,7 @@ var require_api_pipeline = __commonJS({
         util2.destroy(ret, err);
       }
     };
-    function pipeline2(opts, handler) {
+    function pipeline3(opts, handler) {
       try {
         const pipelineHandler = new PipelineHandler(opts, handler);
         this.dispatch({ ...opts, body: pipelineHandler.req }, pipelineHandler);
@@ -10394,7 +10394,7 @@ var require_api_pipeline = __commonJS({
         return new PassThrough().destroy(err);
       }
     }
-    module2.exports = pipeline2;
+    module2.exports = pipeline3;
   }
 });
 
@@ -10726,20 +10726,20 @@ var require_mock_utils = __commonJS({
       }
       return true;
     }
-    function safeUrl(path7) {
-      if (typeof path7 !== "string") {
-        return path7;
+    function safeUrl(path9) {
+      if (typeof path9 !== "string") {
+        return path9;
       }
-      const pathSegments = path7.split("?");
+      const pathSegments = path9.split("?");
       if (pathSegments.length !== 2) {
-        return path7;
+        return path9;
       }
       const qp = new URLSearchParams(pathSegments.pop());
       qp.sort();
       return [...pathSegments, qp.toString()].join("?");
     }
-    function matchKey(mockDispatch2, { path: path7, method, body, headers }) {
-      const pathMatch = matchValue(mockDispatch2.path, path7);
+    function matchKey(mockDispatch2, { path: path9, method, body, headers }) {
+      const pathMatch = matchValue(mockDispatch2.path, path9);
       const methodMatch = matchValue(mockDispatch2.method, method);
       const bodyMatch = typeof mockDispatch2.body !== "undefined" ? matchValue(mockDispatch2.body, body) : true;
       const headersMatch = matchHeaders(mockDispatch2, headers);
@@ -10761,7 +10761,7 @@ var require_mock_utils = __commonJS({
     function getMockDispatch(mockDispatches, key) {
       const basePath = key.query ? buildURL(key.path, key.query) : key.path;
       const resolvedPath = typeof basePath === "string" ? safeUrl(basePath) : basePath;
-      let matchedMockDispatches = mockDispatches.filter(({ consumed }) => !consumed).filter(({ path: path7 }) => matchValue(safeUrl(path7), resolvedPath));
+      let matchedMockDispatches = mockDispatches.filter(({ consumed }) => !consumed).filter(({ path: path9 }) => matchValue(safeUrl(path9), resolvedPath));
       if (matchedMockDispatches.length === 0) {
         throw new MockNotMatchedError(`Mock dispatch not matched for path '${resolvedPath}'`);
       }
@@ -10799,9 +10799,9 @@ var require_mock_utils = __commonJS({
       }
     }
     function buildKey(opts) {
-      const { path: path7, method, body, headers, query } = opts;
+      const { path: path9, method, body, headers, query } = opts;
       return {
-        path: path7,
+        path: path9,
         method,
         body,
         headers,
@@ -11264,10 +11264,10 @@ var require_pending_interceptors_formatter = __commonJS({
       }
       format(pendingInterceptors) {
         const withPrettyHeaders = pendingInterceptors.map(
-          ({ method, path: path7, data: { statusCode }, persist, times, timesInvoked, origin }) => ({
+          ({ method, path: path9, data: { statusCode }, persist, times, timesInvoked, origin }) => ({
             Method: method,
             Origin: origin,
-            Path: path7,
+            Path: path9,
             "Status code": statusCode,
             Persistent: persist ? PERSISTENT : NOT_PERSISTENT,
             Invocations: timesInvoked,
@@ -13559,7 +13559,7 @@ var require_fetch = __commonJS({
       subresourceSet
     } = require_constants3();
     var EE = require("node:events");
-    var { Readable, pipeline: pipeline2, finished } = require("node:stream");
+    var { Readable, pipeline: pipeline3, finished } = require("node:stream");
     var { addAbortListener, isErrored, isReadable, bufferToLowerCasedHeaderName } = require_util();
     var { dataURLProcessor, serializeAMimeType, minimizeSupportedMimeType } = require_data_url();
     var { getGlobalDispatcher } = require_global2();
@@ -14504,7 +14504,7 @@ var require_fetch = __commonJS({
                 status,
                 statusText,
                 headersList,
-                body: decoders.length ? pipeline2(this.body, ...decoders, (err) => {
+                body: decoders.length ? pipeline3(this.body, ...decoders, (err) => {
                   if (err) {
                     this.onError(err);
                   }
@@ -16146,9 +16146,9 @@ var require_util6 = __commonJS({
         }
       }
     }
-    function validateCookiePath(path7) {
-      for (let i = 0; i < path7.length; ++i) {
-        const code = path7.charCodeAt(i);
+    function validateCookiePath(path9) {
+      for (let i = 0; i < path9.length; ++i) {
+        const code = path9.charCodeAt(i);
         if (code < 32 || // exclude CTLs (0-31)
         code > 126 || // exclude DEL and non-ascii
         code === 59) {
@@ -17077,13 +17077,13 @@ var require_frame = __commonJS({
     "use strict";
     var { maxUnsigned16Bit } = require_constants5();
     var BUFFER_SIZE = 16386;
-    var crypto2;
+    var crypto3;
     var buffer = null;
     var bufIdx = BUFFER_SIZE;
     try {
-      crypto2 = require("node:crypto");
+      crypto3 = require("node:crypto");
     } catch {
-      crypto2 = {
+      crypto3 = {
         // not full compatibility, but minimum.
         randomFillSync: function randomFillSync(buffer2, _offset, _size) {
           for (let i = 0; i < buffer2.length; ++i) {
@@ -17096,7 +17096,7 @@ var require_frame = __commonJS({
     function generateMask() {
       if (bufIdx === BUFFER_SIZE) {
         bufIdx = 0;
-        crypto2.randomFillSync(buffer ??= Buffer.allocUnsafe(BUFFER_SIZE), 0, BUFFER_SIZE);
+        crypto3.randomFillSync(buffer ??= Buffer.allocUnsafe(BUFFER_SIZE), 0, BUFFER_SIZE);
       }
       return [buffer[bufIdx++], buffer[bufIdx++], buffer[bufIdx++], buffer[bufIdx++]];
     }
@@ -17168,9 +17168,9 @@ var require_connection = __commonJS({
     var { Headers: Headers2, getHeadersList } = require_headers();
     var { getDecodeSplit } = require_util2();
     var { WebsocketFrameSend } = require_frame();
-    var crypto2;
+    var crypto3;
     try {
-      crypto2 = require("node:crypto");
+      crypto3 = require("node:crypto");
     } catch {
     }
     function establishWebSocketConnection(url, protocols, client, ws, onEstablish, options) {
@@ -17190,7 +17190,7 @@ var require_connection = __commonJS({
         const headersList = getHeadersList(new Headers2(options.headers));
         request.headersList = headersList;
       }
-      const keyValue = crypto2.randomBytes(16).toString("base64");
+      const keyValue = crypto3.randomBytes(16).toString("base64");
       request.headersList.append("sec-websocket-key", keyValue);
       request.headersList.append("sec-websocket-version", "13");
       for (const protocol of protocols) {
@@ -17220,7 +17220,7 @@ var require_connection = __commonJS({
             return;
           }
           const secWSAccept = response.headersList.get("Sec-WebSocket-Accept");
-          const digest = crypto2.createHash("sha1").update(keyValue + uid).digest("base64");
+          const digest = crypto3.createHash("sha1").update(keyValue + uid).digest("base64");
           if (secWSAccept !== digest) {
             failWebsocketConnection(ws, "Incorrect hash received in Sec-WebSocket-Accept header.");
             return;
@@ -18705,7 +18705,7 @@ ${value}`;
 var require_eventsource = __commonJS({
   "node_modules/undici/lib/web/eventsource/eventsource.js"(exports2, module2) {
     "use strict";
-    var { pipeline: pipeline2 } = require("node:stream");
+    var { pipeline: pipeline3 } = require("node:stream");
     var { fetching } = require_fetch();
     var { makeRequest } = require_request2();
     var { webidl } = require_webidl();
@@ -18865,7 +18865,7 @@ var require_eventsource = __commonJS({
               ));
             }
           });
-          pipeline2(
+          pipeline3(
             response.body.stream,
             eventSourceStream,
             (error2) => {
@@ -19068,11 +19068,11 @@ var require_undici = __commonJS({
           if (typeof opts.path !== "string") {
             throw new InvalidArgumentError("invalid opts.path");
           }
-          let path7 = opts.path;
+          let path9 = opts.path;
           if (!opts.path.startsWith("/")) {
-            path7 = `/${path7}`;
+            path9 = `/${path9}`;
           }
-          url = new URL(util2.parseOrigin(url).origin + path7);
+          url = new URL(util2.parseOrigin(url).origin + path9);
         } else {
           if (!opts) {
             opts = typeof url === "object" ? url : {};
@@ -21212,6 +21212,7 @@ function escapeProperty(s) {
 }
 
 // node_modules/@actions/core/lib/file-command.js
+var crypto = __toESM(require("crypto"), 1);
 var fs = __toESM(require("fs"), 1);
 var os2 = __toESM(require("os"), 1);
 function issueFileCommand(command, message) {
@@ -21225,6 +21226,17 @@ function issueFileCommand(command, message) {
   fs.appendFileSync(filePath, `${toCommandValue(message)}${os2.EOL}`, {
     encoding: "utf8"
   });
+}
+function prepareKeyValueMessage(key, value) {
+  const delimiter3 = `ghadelimiter_${crypto.randomUUID()}`;
+  const convertedValue = toCommandValue(value);
+  if (key.includes(delimiter3)) {
+    throw new Error(`Unexpected input: name should not contain the delimiter "${delimiter3}"`);
+  }
+  if (convertedValue.includes(delimiter3)) {
+    throw new Error(`Unexpected input: value should not contain the delimiter "${delimiter3}"`);
+  }
+  return `${key}<<${delimiter3}${os2.EOL}${convertedValue}${os2.EOL}${delimiter3}`;
 }
 
 // node_modules/@actions/core/lib/core.js
@@ -23076,6 +23088,14 @@ function getInput(name, options) {
   }
   return val.trim();
 }
+function setOutput(name, value) {
+  const filePath = process.env["GITHUB_OUTPUT"] || "";
+  if (filePath) {
+    return issueFileCommand("OUTPUT", prepareKeyValueMessage(name, value));
+  }
+  process.stdout.write(os5.EOL);
+  issueCommand("set-output", { name }, toCommandValue(value));
+}
 function setFailed(message) {
   process.exitCode = ExitCode.Failure;
   error(message);
@@ -23089,6 +23109,9 @@ function debug(message) {
 function error(message, properties = {}) {
   issueCommand("error", toCommandProperties(properties), message instanceof Error ? message.toString() : message);
 }
+function warning(message, properties = {}) {
+  issueCommand("warning", toCommandProperties(properties), message instanceof Error ? message.toString() : message);
+}
 function info(message) {
   process.stdout.write(message + os5.EOL);
 }
@@ -23099,19 +23122,302 @@ function endGroup() {
   issue("endgroup");
 }
 
-// src/main.ts
-var os7 = __toESM(require("node:os"));
+// src/http.ts
+function newClient(options = {}) {
+  return new HttpClient("setup-raku", [], {
+    allowRetries: true,
+    maxRetries: 3,
+    allowRedirects: options.followRedirects ?? true
+  });
+}
+async function fetchText(url) {
+  const res = await newClient().get(url);
+  const body = await res.readBody();
+  const status = res.message.statusCode;
+  if (status === 404) {
+    return null;
+  }
+  if (status === void 0 || status < 200 || status >= 300) {
+    throw new Error(`GET ${url} failed with HTTP status ${status ?? "?"}`);
+  }
+  return body;
+}
+
+// src/github-releases.ts
+function repoUrl(repo) {
+  return `https://github.com/${repo.owner}/${repo.name}`;
+}
+function assetUrl(repo, tag, asset) {
+  return `${repoUrl(repo)}/releases/download/${tag}/${asset}`;
+}
+async function latestTag(repo) {
+  const url = `${repoUrl(repo)}/releases/latest`;
+  const res = await newClient({ followRedirects: false }).get(url);
+  await res.readBody();
+  const location = res.message.headers.location;
+  const tag = location === void 0 ? void 0 : /\/releases\/tag\/([^/?#]+)/.exec(location)?.[1];
+  if (tag === void 0) {
+    throw new Error(
+      `Could not determine the latest release of ${repo.owner}/${repo.name} (HTTP status ${res.message.statusCode ?? "?"} from ${url})`
+    );
+  }
+  return decodeURIComponent(tag);
+}
+
+// src/types.ts
+var IMPLEMENTATION_NAMES = ["rakudo", "rakupp", "mutsu"];
+var UnsupportedPlatformError = class extends Error {
+  constructor(implementation, platform3, detail) {
+    super(
+      `${implementation} is not available for ${platform3.os} ${platform3.arch}` + (detail === void 0 ? "" : `: ${detail}`)
+    );
+    this.implementation = implementation;
+    this.platform = platform3;
+    this.name = "UnsupportedPlatformError";
+  }
+  implementation;
+  platform;
+};
+var VersionNotFoundError = class extends Error {
+  constructor(implementation, spec, platform3) {
+    super(
+      `Failed to find ${implementation} for version "${describeVersionSpec(spec)}" and platform "${platform3.os}" (${platform3.arch})`
+    );
+    this.implementation = implementation;
+    this.spec = spec;
+    this.platform = platform3;
+    this.name = "VersionNotFoundError";
+  }
+  implementation;
+  spec;
+  platform;
+};
+function describeVersionSpec(spec) {
+  return spec.kind === "latest" ? "latest" : spec.version;
+}
+
+// src/implementations/mutsu.ts
+var REPO = { owner: "tokuhirom", name: "mutsu" };
+var TARGETS = {
+  linux: { x86_64: "linux-x64", arm64: "linux-arm64" },
+  macos: { x86_64: "macos-x64", arm64: "macos-arm64" },
+  windows: { x86_64: null, arm64: null }
+};
+var mutsu = {
+  name: "mutsu",
+  async resolve(spec, platform3) {
+    const target = TARGETS[platform3.os][platform3.arch];
+    if (target === null) {
+      throw new UnsupportedPlatformError(
+        "mutsu",
+        platform3,
+        platform3.os === "windows" ? "mutsu does not publish Windows builds" : void 0
+      );
+    }
+    const tag = spec.kind === "latest" ? await latestTag(REPO) : `v${spec.version}`;
+    const version = tag.replace(/^v/, "");
+    const asset = `mutsu-${tag}-${target}.tar.gz`;
+    return {
+      implementation: "mutsu",
+      version,
+      cacheVersion: version,
+      url: assetUrl(REPO, tag, asset),
+      archive: "tar.gz",
+      checksum: {
+        kind: "sums-file",
+        url: assetUrl(REPO, tag, `mutsu-${tag}-SHA256SUMS.txt`),
+        asset
+      }
+    };
+  },
+  // The archive is flat: bin/ and share/ must stay side by side.
+  async locateRoot(extractedDir) {
+    return extractedDir;
+  },
+  pathDirs: [["bin"]],
+  rakuAliasTarget: "mutsu",
+  versionArgs: ["--version"]
+};
+
+// src/implementations/rakudo.ts
+var import_node_fs = require("node:fs");
+var path5 = __toESM(require("node:path"));
+var RAKUDO_PLATFORMS = {
+  linux: "linux",
+  macos: "macos",
+  windows: "win"
+};
+async function getAllReleases() {
+  const url = "https://rakudo.org/dl/rakudo";
+  const res = await newClient().getJson(url);
+  return res.result || [];
+}
+async function getRelease(version, platform3, arch4) {
+  const releases = (await getAllReleases()).filter(
+    (r) => r.arch === arch4 && r.type === "archive" && r.backend === "moar" && r.platform === platform3 && (version === "latest" ? true : r.ver === version)
+  ).sort((r1, r2) => {
+    if (r1.ver !== r2.ver) {
+      return r1.ver < r2.ver ? 1 : -1;
+    } else if (r2.build_rev === null && r1.build_rev === null) {
+      return 0;
+    } else if (r1.build_rev === null) {
+      return 1;
+    } else if (r2.build_rev === null) {
+      return -1;
+    } else {
+      return r1.build_rev < r2.build_rev ? 1 : -1;
+    }
+  });
+  return releases[0] ?? null;
+}
+var rakudo = {
+  name: "rakudo",
+  async resolve(spec, platform3) {
+    const release = await getRelease(
+      describeVersionSpec(spec),
+      RAKUDO_PLATFORMS[platform3.os],
+      platform3.arch
+    );
+    if (release === null) {
+      throw new VersionNotFoundError("rakudo", spec, platform3);
+    }
+    return {
+      implementation: "rakudo",
+      version: release.ver,
+      cacheVersion: `${release.ver}-0${release.build_rev}`,
+      url: release.url,
+      archive: release.url.endsWith(".zip") ? "zip" : "tar.gz",
+      checksum: { kind: "none" }
+    };
+  },
+  async locateRoot(extractedDir, release) {
+    const basename3 = (release.url.split("/").pop() || "").replace(
+      /\.(tar\.gz|zip)$/,
+      ""
+    );
+    const named = path5.join(extractedDir, basename3);
+    return import_node_fs.promises.access(named).then(
+      () => named,
+      () => path5.join(extractedDir, `rakudo-${release.version}`)
+    );
+  },
+  // The second directory is where zef and scripts installed by zef live.
+  pathDirs: [["bin"], ["share", "perl6", "site", "bin"]],
+  rakuAliasTarget: null,
+  versionArgs: ["-V"]
+};
+
+// src/implementations/rakupp.ts
+var import_node_fs2 = require("node:fs");
+var path6 = __toESM(require("node:path"));
+var REPO2 = { owner: "ash", name: "rakupp" };
+var ASSETS = {
+  linux: {
+    x86_64: "rakupp-linux-x86_64.tar.gz",
+    arm64: "rakupp-linux-aarch64.tar.gz"
+  },
+  macos: {
+    x86_64: "rakupp-macos-universal.tar.gz",
+    arm64: "rakupp-macos-universal.tar.gz"
+  },
+  windows: {
+    x86_64: "rakupp-windows-x64.zip",
+    arm64: null
+  }
+};
+var rakupp = {
+  name: "rakupp",
+  async resolve(spec, platform3) {
+    const asset = ASSETS[platform3.os][platform3.arch];
+    if (asset === null) {
+      throw new UnsupportedPlatformError("rakupp", platform3);
+    }
+    const tag = spec.kind === "latest" ? await latestTag(REPO2) : `v${spec.version}`;
+    const version = tag.replace(/^v/, "");
+    const url = assetUrl(REPO2, tag, asset);
+    return {
+      implementation: "rakupp",
+      version,
+      cacheVersion: version,
+      url,
+      archive: asset.endsWith(".zip") ? "zip" : "tar.gz",
+      checksum: { kind: "single-file", url: `${url}.sha256` }
+    };
+  },
+  async locateRoot(extractedDir) {
+    const wrapped = path6.join(extractedDir, "rakupp");
+    return import_node_fs2.promises.access(path6.join(wrapped, "bin")).then(
+      () => wrapped,
+      () => extractedDir
+    );
+  },
+  pathDirs: [["bin"]],
+  rakuAliasTarget: "rakupp",
+  versionArgs: ["--version"]
+};
+
+// src/implementations/index.ts
+var implementations = { rakudo, rakupp, mutsu };
+function getImplementation(name) {
+  return implementations[name];
+}
+
+// src/inputs.ts
+var IMPLEMENTATION_SYNONYMS = {
+  "raku++": "rakupp"
+};
+function isImplementationName(value) {
+  return IMPLEMENTATION_NAMES.includes(value);
+}
+function parseImplementation(raw) {
+  const value = raw.trim().toLowerCase();
+  if (value === "") {
+    return "rakudo";
+  }
+  if (isImplementationName(value)) {
+    return value;
+  }
+  const synonym = IMPLEMENTATION_SYNONYMS[value];
+  if (synonym !== void 0) {
+    return synonym;
+  }
+  throw new Error(
+    `Unknown implementation "${raw}". Supported implementations: ${IMPLEMENTATION_NAMES.join(", ")}`
+  );
+}
+function parseVersion(implementation, raw) {
+  const value = raw.trim();
+  if (value === "" || value.toLowerCase() === "latest") {
+    return { kind: "latest" };
+  }
+  const version = implementation === "rakudo" ? value : value.replace(/^v(?=\d)/, "");
+  return { kind: "exact", version };
+}
+function parseInputs(raw) {
+  const implementation = parseImplementation(raw.implementation);
+  const version = raw.version.trim();
+  const rakuVersion = raw.rakuVersion.trim();
+  if (version !== "" && rakuVersion !== "" && version !== rakuVersion) {
+    throw new Error(
+      `Inputs "version" ("${version}") and "raku-version" ("${rakuVersion}") disagree. "raku-version" is an alias for "version"; set only one.`
+    );
+  }
+  return {
+    implementation,
+    version: parseVersion(implementation, version || rakuVersion)
+  };
+}
 
 // node_modules/@actions/tool-cache/lib/tool-cache.js
-var crypto = __toESM(require("crypto"), 1);
-var fs3 = __toESM(require("fs"), 1);
+var crypto2 = __toESM(require("crypto"), 1);
+var fs5 = __toESM(require("fs"), 1);
 
 // node_modules/@actions/tool-cache/lib/manifest.js
 var semver = __toESM(require_semver2(), 1);
 
 // node_modules/@actions/tool-cache/lib/tool-cache.js
 var os6 = __toESM(require("os"), 1);
-var path5 = __toESM(require("path"), 1);
+var path7 = __toESM(require("path"), 1);
 var semver2 = __toESM(require_semver2(), 1);
 var stream = __toESM(require("stream"), 1);
 var util = __toESM(require("util"), 1);
@@ -23227,8 +23533,8 @@ var IS_MAC = process.platform === "darwin";
 var userAgent = "actions/tool-cache";
 function downloadTool(url, dest, auth, headers) {
   return __awaiter8(this, void 0, void 0, function* () {
-    dest = dest || path5.join(_getTempDirectory(), crypto.randomUUID());
-    yield mkdirP(path5.dirname(dest));
+    dest = dest || path7.join(_getTempDirectory(), crypto2.randomUUID());
+    yield mkdirP(path7.dirname(dest));
     debug(`Downloading ${url}`);
     debug(`Destination ${dest}`);
     const maxAttempts = 3;
@@ -23249,7 +23555,7 @@ function downloadTool(url, dest, auth, headers) {
 }
 function downloadToolAttempt(url, dest, auth, headers) {
   return __awaiter8(this, void 0, void 0, function* () {
-    if (fs3.existsSync(dest)) {
+    if (fs5.existsSync(dest)) {
       throw new Error(`Destination file path ${dest} already exists`);
     }
     const http2 = new HttpClient(userAgent, [], {
@@ -23268,12 +23574,12 @@ function downloadToolAttempt(url, dest, auth, headers) {
       debug(`Failed to download from "${url}". Code(${response.message.statusCode}) Message(${response.message.statusMessage})`);
       throw err;
     }
-    const pipeline2 = util.promisify(stream.pipeline);
+    const pipeline3 = util.promisify(stream.pipeline);
     const responseMessageFactory = _getGlobal("TEST_DOWNLOAD_TOOL_RESPONSE_MESSAGE_FACTORY", () => response.message);
     const readStream = responseMessageFactory();
     let succeeded = false;
     try {
-      yield pipeline2(readStream, fs3.createWriteStream(dest));
+      yield pipeline3(readStream, fs5.createWriteStream(dest));
       debug("download complete");
       succeeded = true;
       return dest;
@@ -23409,12 +23715,12 @@ function cacheDir(sourceDir, tool, version, arch4) {
     arch4 = arch4 || os6.arch();
     debug(`Caching tool ${tool} ${version} ${arch4}`);
     debug(`source dir: ${sourceDir}`);
-    if (!fs3.statSync(sourceDir).isDirectory()) {
+    if (!fs5.statSync(sourceDir).isDirectory()) {
       throw new Error("sourceDir is not a directory");
     }
     const destPath = yield _createToolPath(tool, version, arch4);
-    for (const itemName of fs3.readdirSync(sourceDir)) {
-      const s = path5.join(sourceDir, itemName);
+    for (const itemName of fs5.readdirSync(sourceDir)) {
+      const s = path7.join(sourceDir, itemName);
       yield cp(s, destPath, { recursive: true });
     }
     _completeToolPath(tool, version, arch4);
@@ -23424,7 +23730,7 @@ function cacheDir(sourceDir, tool, version, arch4) {
 function _createExtractFolder(dest) {
   return __awaiter8(this, void 0, void 0, function* () {
     if (!dest) {
-      dest = path5.join(_getTempDirectory(), crypto.randomUUID());
+      dest = path7.join(_getTempDirectory(), crypto2.randomUUID());
     }
     yield mkdirP(dest);
     return dest;
@@ -23432,7 +23738,7 @@ function _createExtractFolder(dest) {
 }
 function _createToolPath(tool, version, arch4) {
   return __awaiter8(this, void 0, void 0, function* () {
-    const folderPath = path5.join(_getCacheDirectory(), tool, semver2.clean(version) || version, arch4 || "");
+    const folderPath = path7.join(_getCacheDirectory(), tool, semver2.clean(version) || version, arch4 || "");
     debug(`destination ${folderPath}`);
     const markerPath = `${folderPath}.complete`;
     yield rmRF(folderPath);
@@ -23442,9 +23748,9 @@ function _createToolPath(tool, version, arch4) {
   });
 }
 function _completeToolPath(tool, version, arch4) {
-  const folderPath = path5.join(_getCacheDirectory(), tool, semver2.clean(version) || version, arch4 || "");
+  const folderPath = path7.join(_getCacheDirectory(), tool, semver2.clean(version) || version, arch4 || "");
   const markerPath = `${folderPath}.complete`;
-  fs3.writeFileSync(markerPath, "");
+  fs5.writeFileSync(markerPath, "");
   debug("finished caching tool");
 }
 function _getCacheDirectory() {
@@ -23463,78 +23769,157 @@ function _getGlobal(key, defaultValue) {
 }
 
 // src/installer.ts
-var import_node_fs = require("node:fs");
-var path6 = __toESM(require("node:path"));
-async function getAllReleases() {
-  const client = new HttpClient("setup-raku", [], {
-    allowRetries: true,
-    maxRetries: 3
-  });
-  const url = "https://rakudo.org/dl/rakudo";
-  const res = await client.getJson(url);
-  return res.result || [];
+var import_node_fs4 = require("node:fs");
+var path8 = __toESM(require("node:path"));
+
+// src/checksum.ts
+var import_node_crypto = require("node:crypto");
+var import_node_fs3 = require("node:fs");
+var import_promises = require("node:stream/promises");
+async function sha256File(file) {
+  const hash = (0, import_node_crypto.createHash)("sha256");
+  await (0, import_promises.pipeline)((0, import_node_fs3.createReadStream)(file), hash);
+  return hash.digest("hex");
 }
-async function getRelease(version, platform3, arch4) {
-  const releases = (await getAllReleases()).filter(
-    (r) => r.arch === arch4 && r.type === "archive" && r.backend === "moar" && r.platform === platform3 && (version === "latest" ? true : r.ver === version)
-  ).sort((r1, r2) => {
-    if (r1.ver !== r2.ver) {
-      return r1.ver < r2.ver ? 1 : -1;
-    } else if (r2.build_rev === null && r1.build_rev === null) {
-      return 0;
-    } else if (r1.build_rev === null) {
-      return 1;
-    } else if (r2.build_rev === null) {
-      return -1;
-    } else {
-      return r1.build_rev < r2.build_rev ? 1 : -1;
+var SHA256_HEX = /[0-9A-Fa-f]{64}/;
+function parseSingleChecksum(text) {
+  return SHA256_HEX.exec(text)?.[0]?.toLowerCase() ?? null;
+}
+function parseSumsFile(text, asset) {
+  for (const line of text.split(/\r?\n/)) {
+    const match = /^([0-9A-Fa-f]{64})\s+\*?(.+)$/.exec(line.trim());
+    if (match !== null && match[2] === asset) {
+      return match[1]?.toLowerCase() ?? null;
     }
-  });
-  return releases.length > 0 ? releases[0] : null;
+  }
+  return null;
 }
-async function getRaku(version, platform3, arch4) {
-  const release = await getRelease(version, platform3, arch4);
-  if (release === null) {
+
+// src/installer.ts
+async function expectedChecksum(source) {
+  const text = await fetchText(source.url);
+  if (text === null) {
+    warning(
+      `No checksum is published at ${source.url}; skipping verification`
+    );
+    return null;
+  }
+  const expected = source.kind === "single-file" ? parseSingleChecksum(text) : parseSumsFile(text, source.asset);
+  if (expected === null) {
+    throw new Error(`Could not read a SHA-256 checksum from ${source.url}`);
+  }
+  return expected;
+}
+async function verifyChecksum(file, source) {
+  if (source.kind === "none") {
+    return;
+  }
+  const expected = await expectedChecksum(source);
+  if (expected === null) {
+    return;
+  }
+  const actual = await sha256File(file);
+  if (actual !== expected) {
     throw new Error(
-      `Failed to find rakudo for version "${version}" and platform "${platform3}"`
+      `SHA-256 mismatch for the downloaded archive: expected ${expected}, got ${actual}`
     );
   }
-  const url = release.url;
-  const ver = release.ver;
-  info(`Downloading rakudo ${ver} from ${url}`);
-  const downloadPath = await downloadTool(url);
-  info("Extracting archive");
-  let extPath;
-  if (platform3 === "win") {
-    extPath = await extractZip(downloadPath);
-  } else {
-    extPath = await extractTar(downloadPath);
+  info(`Verified SHA-256 ${actual}`);
+}
+async function download(release, spec, platform3) {
+  try {
+    return await downloadTool(release.url);
+  } catch (error2) {
+    if (error2 instanceof HTTPError && error2.httpStatusCode === 404) {
+      throw new VersionNotFoundError(release.implementation, spec, platform3);
+    }
+    throw error2;
   }
-  let dirname4 = (url.split("/").pop() || "").replace(/\.(tar\.gz|zip)$/, "");
-  await import_node_fs.promises.access(path6.join(extPath, dirname4)).catch(() => {
-    dirname4 = `rakudo-${ver}`;
-  });
-  const versionWithBuildRev = `${ver}-0${release.build_rev}`;
-  const toolPath = await cacheDir(
-    path6.join(extPath, dirname4),
-    "rakudo",
-    versionWithBuildRev,
-    arch4
+}
+async function createRakuAlias(binDir, target, os8) {
+  const exe = os8 === "windows" ? ".exe" : "";
+  const alias = path8.join(binDir, `raku${exe}`);
+  const exists2 = await import_node_fs4.promises.access(alias).then(
+    () => true,
+    () => false
   );
-  info(`Successfully installed rakudo into ${toolPath}`);
-  addPath(path6.join(toolPath, "bin"));
-  addPath(path6.join(toolPath, "share", "perl6", "site", "bin"));
+  if (exists2) {
+    return;
+  }
+  if (os8 === "windows") {
+    await import_node_fs4.promises.copyFile(path8.join(binDir, `${target}${exe}`), alias);
+  } else {
+    await import_node_fs4.promises.symlink(target, alias);
+  }
+}
+async function install(implementation, spec, platform3) {
+  const name = implementation.name;
+  const release = await implementation.resolve(spec, platform3);
+  info(`Downloading ${name} ${release.version} from ${release.url}`);
+  const downloadPath = await download(release, spec, platform3);
+  await verifyChecksum(downloadPath, release.checksum);
+  info("Extracting archive");
+  const extPath = release.archive === "zip" ? await extractZip(downloadPath) : await extractTar(downloadPath);
+  const toolPath = await cacheDir(
+    await implementation.locateRoot(extPath, release),
+    name,
+    release.cacheVersion,
+    platform3.arch
+  );
+  const [binDir, ...otherDirs] = implementation.pathDirs;
+  if (implementation.rakuAliasTarget !== null) {
+    await createRakuAlias(
+      path8.join(toolPath, ...binDir),
+      implementation.rakuAliasTarget,
+      platform3.os
+    );
+  }
+  info(`Successfully installed ${name} into ${toolPath}`);
+  for (const dir of [binDir, ...otherDirs]) {
+    addPath(path8.join(toolPath, ...dir));
+  }
+  return { release, toolPath };
+}
+
+// src/platform.ts
+var os7 = __toESM(require("node:os"));
+function toOs(nodePlatform) {
+  switch (nodePlatform) {
+    case "darwin":
+      return "macos";
+    case "win32":
+      return "windows";
+    default:
+      return "linux";
+  }
+}
+function toArch(nodeArch) {
+  return nodeArch === "arm64" ? "arm64" : "x86_64";
+}
+function detectPlatform() {
+  return { os: toOs(os7.platform()), arch: toArch(os7.arch()) };
 }
 
 // src/main.ts
 async function run() {
   try {
-    const version = getInput("raku-version") || "latest";
-    const platform3 = os7.platform() === "darwin" ? "macos" : os7.platform() === "win32" ? "win" : "linux";
-    const arch4 = os7.arch() === "arm64" ? "arm64" : "x86_64";
-    await getRaku(version, platform3, arch4);
-    startGroup("raku -V");
-    await exec("raku", ["-V"]);
+    const inputs = parseInputs({
+      implementation: getInput("implementation"),
+      version: getInput("version"),
+      rakuVersion: getInput("raku-version")
+    });
+    const implementation = getImplementation(inputs.implementation);
+    const { release, toolPath } = await install(
+      implementation,
+      inputs.version,
+      detectPlatform()
+    );
+    setOutput("implementation", release.implementation);
+    setOutput("version", release.version);
+    setOutput("path", toolPath);
+    const banner = ["raku", ...implementation.versionArgs].join(" ");
+    startGroup(banner);
+    await exec("raku", [...implementation.versionArgs]);
     endGroup();
   } catch (error2) {
     setFailed(error2 instanceof Error ? error2.message : String(error2));

@@ -6,8 +6,8 @@
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc --noEmit && esbuild src/setup-raku.ts --bundle --platform=node --format=cjs --target=node24 --outfile=dist/index.js",
-    "format": "prettier --write **/*.ts",
-    "format-check": "prettier --check **/*.ts",
+    "format": "prettier --write \"**/*.ts\"",
+    "format-check": "prettier --check \"**/*.ts\"",
     "test": "vitest run",
     "pre-checkin": "npm run format && npm run build && npm test"
   },

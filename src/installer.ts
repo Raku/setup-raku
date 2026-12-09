@@ -1,8 +1,16 @@
 import * as core from "@actions/core";
 import * as http from "@actions/http-client";
 import * as toolCache from "@actions/tool-cache";
-import { promises as fs } from "node:fs";
+import { existsSync, promises as fs } from "node:fs";
 import * as path from "node:path";
+import { parseChecksum, sha256File } from "./checksum.js";
+import { mutsu, rakupp } from "./github.js";
+import type {
+  Implementation,
+  ImplementationName,
+  Platform,
+  VersionSpec,
+} from "./types.js";
 
 export interface Release {
   arch: string;
@@ -52,48 +60,114 @@ export async function getRelease(
         return r1.build_rev < r2.build_rev ? 1 : -1;
       }
     });
-  return releases.length > 0 ? releases[0] : null;
+  return releases[0] ?? null;
 }
 
-export async function getRaku(
-  version: string,
-  platform: "win" | "macos" | "linux",
-  arch: "x86_64" | "arm64",
-): Promise<void> {
-  const release = await getRelease(version, platform, arch);
-  if (release === null) {
+const rakudo: Implementation = {
+  async resolve(spec, { os, arch }) {
+    const release = await getRelease(
+      spec.kind === "latest" ? "latest" : spec.version,
+      os === "windows" ? "win" : os,
+      arch,
+    );
+    if (release === null) {
+      return null;
+    }
+    const { ver, url } = release;
+    return {
+      version: ver,
+      url,
+      cacheVersion: `${ver}-0${release.build_rev}`,
+      // Archives up to 2020.10 unpack into a directory named after the archive.
+      roots: [
+        path.basename(url).replace(/\.(tar\.gz|zip)$/, ""),
+        `rakudo-${ver}`,
+      ],
+    };
+  },
+  // The second directory is where zef and scripts installed by zef live.
+  pathDirs: ["bin", "share/perl6/site/bin"],
+  versionArgs: ["-V"],
+};
+
+/** Adding an ImplementationName without an entry here fails to compile. */
+export const implementations: Record<ImplementationName, Implementation> = {
+  rakudo,
+  rakupp,
+  mutsu,
+};
+
+async function verifyChecksum(file: string, url: string, asset: string) {
+  const res = await new http.HttpClient("setup-raku").get(url);
+  const text = await res.readBody();
+  if (res.message.statusCode === 404) {
+    core.warning(`No checksum published at ${url}; skipping verification`);
+    return;
+  }
+  const expected = parseChecksum(text, asset);
+  const actual = await sha256File(file);
+  if (res.message.statusCode !== 200 || expected !== actual) {
     throw new Error(
-      `Failed to find rakudo for version "${version}" and platform "${platform}"`,
+      `SHA-256 of the download is ${actual}, but ${url} says ${expected}`,
     );
   }
+  core.info(`Verified SHA-256 ${actual}`);
+}
 
-  const url = release.url;
-  const ver = release.ver;
-  core.info(`Downloading rakudo ${ver} from ${url}`);
-  const downloadPath = await toolCache.downloadTool(url);
+export async function install(
+  name: ImplementationName,
+  spec: VersionSpec,
+  platform: Platform,
+): Promise<{ version: string; toolPath: string }> {
+  const implementation = implementations[name];
+  const wanted = spec.kind === "latest" ? "latest" : spec.version;
+  const notFound = new Error(
+    `Failed to find ${name} for version "${wanted}" and platform "${platform.os}" (${platform.arch})`,
+  );
+  const release = await implementation.resolve(spec, platform);
+  if (release === null) {
+    throw notFound;
+  }
+  const { version, url } = release;
 
-  core.info("Extracting archive");
-  let extPath: string;
-  if (platform === "win") {
-    extPath = await toolCache.extractZip(downloadPath);
-  } else {
-    extPath = await toolCache.extractTar(downloadPath);
+  core.info(`Downloading ${name} ${version} from ${url}`);
+  const downloadPath = await toolCache
+    .downloadTool(url)
+    .catch((error: unknown) => {
+      const missing =
+        error instanceof toolCache.HTTPError && error.httpStatusCode === 404;
+      throw missing ? notFound : error;
+    });
+  if (release.checksumUrl !== undefined) {
+    await verifyChecksum(downloadPath, release.checksumUrl, path.basename(url));
   }
 
-  let dirname = (url.split("/").pop() || "").replace(/\.(tar\.gz|zip)$/, "");
-  await fs.access(path.join(extPath, dirname)).catch(() => {
-    dirname = `rakudo-${ver}`;
-  });
-
-  const versionWithBuildRev = `${ver}-0${release.build_rev}`;
+  core.info("Extracting archive");
+  const extPath = url.endsWith(".zip")
+    ? await toolCache.extractZip(downloadPath)
+    : await toolCache.extractTar(downloadPath);
+  const root = (release.roots ?? [])
+    .map((dir) => path.join(extPath, dir))
+    .find((dir) => existsSync(dir));
   const toolPath = await toolCache.cacheDir(
-    path.join(extPath, dirname),
-    "rakudo",
-    versionWithBuildRev,
-    arch,
+    root ?? extPath,
+    name,
+    release.cacheVersion ?? version,
+    platform.arch,
   );
-  core.info(`Successfully installed rakudo into ${toolPath}`);
 
-  core.addPath(path.join(toolPath, "bin"));
-  core.addPath(path.join(toolPath, "share", "perl6", "site", "bin"));
+  const alias = implementation.rakuAliasTarget;
+  const exe = platform.os === "windows" ? ".exe" : "";
+  const raku = path.join(toolPath, "bin", `raku${exe}`);
+  if (alias !== undefined && !existsSync(raku)) {
+    await (exe === ""
+      ? fs.symlink(alias, raku)
+      : fs.copyFile(path.join(toolPath, "bin", alias + exe), raku));
+  }
+  core.info(`Successfully installed ${name} into ${toolPath}`);
+
+  for (const dir of implementation.pathDirs) {
+    core.addPath(path.join(toolPath, dir));
+  }
+  return { version, toolPath };
 }

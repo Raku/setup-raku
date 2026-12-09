@@ -4081,11 +4081,11 @@ var require_util2 = __commonJS({
     var { isUint8Array } = require("node:util/types");
     var { webidl } = require_webidl();
     var supportedHashes = [];
-    var crypto2;
+    var crypto3;
     try {
-      crypto2 = require("node:crypto");
+      crypto3 = require("node:crypto");
       const possibleRelevantHashes = ["sha256", "sha384", "sha512"];
-      supportedHashes = crypto2.getHashes().filter((hash) => possibleRelevantHashes.includes(hash));
+      supportedHashes = crypto3.getHashes().filter((hash) => possibleRelevantHashes.includes(hash));
     } catch {
     }
     function responseURL(response) {
@@ -4358,7 +4358,7 @@ var require_util2 = __commonJS({
       }
     }
     function bytesMatch(bytes, metadataList) {
-      if (crypto2 === void 0) {
+      if (crypto3 === void 0) {
         return true;
       }
       const parsedMetadata = parseMetadata(metadataList);
@@ -4373,7 +4373,7 @@ var require_util2 = __commonJS({
       for (const item of metadata) {
         const algorithm = item.algo;
         const expectedValue = item.hash;
-        let actualValue = crypto2.createHash(algorithm).update(bytes).digest("base64");
+        let actualValue = crypto3.createHash(algorithm).update(bytes).digest("base64");
         if (actualValue[actualValue.length - 1] === "=") {
           if (actualValue[actualValue.length - 2] === "=") {
             actualValue = actualValue.slice(0, -2);
@@ -5437,8 +5437,8 @@ var require_body = __commonJS({
     var { multipartFormDataParser } = require_formdata_parser();
     var random;
     try {
-      const crypto2 = require("node:crypto");
-      random = (max) => crypto2.randomInt(0, max);
+      const crypto3 = require("node:crypto");
+      random = (max) => crypto3.randomInt(0, max);
     } catch {
       random = (max) => Math.floor(Math.random(max));
     }
@@ -6861,7 +6861,7 @@ var require_client_h2 = __commonJS({
     "use strict";
     var assert = require("node:assert");
     var { errorMonitor } = require("node:events");
-    var { pipeline: pipeline2 } = require("node:stream");
+    var { pipeline: pipeline3 } = require("node:stream");
     var util2 = require_util();
     var {
       RequestContentLengthMismatchError,
@@ -7340,7 +7340,7 @@ var require_client_h2 = __commonJS({
     }
     function writeStream(abort, socket, expectsPayload, h2stream, body, client, request, contentLength) {
       assert(contentLength !== 0 || client[kRunning] === 0, "stream body cannot be pipelined");
-      const pipe = pipeline2(
+      const pipe = pipeline3(
         body,
         h2stream,
         (err) => {
@@ -10385,7 +10385,7 @@ var require_api_pipeline = __commonJS({
         util2.destroy(ret, err);
       }
     };
-    function pipeline2(opts, handler) {
+    function pipeline3(opts, handler) {
       try {
         const pipelineHandler = new PipelineHandler(opts, handler);
         this.dispatch({ ...opts, body: pipelineHandler.req }, pipelineHandler);
@@ -10394,7 +10394,7 @@ var require_api_pipeline = __commonJS({
         return new PassThrough().destroy(err);
       }
     }
-    module2.exports = pipeline2;
+    module2.exports = pipeline3;
   }
 });
 
@@ -13559,7 +13559,7 @@ var require_fetch = __commonJS({
       subresourceSet
     } = require_constants3();
     var EE = require("node:events");
-    var { Readable, pipeline: pipeline2, finished } = require("node:stream");
+    var { Readable, pipeline: pipeline3, finished } = require("node:stream");
     var { addAbortListener, isErrored, isReadable, bufferToLowerCasedHeaderName } = require_util();
     var { dataURLProcessor, serializeAMimeType, minimizeSupportedMimeType } = require_data_url();
     var { getGlobalDispatcher } = require_global2();
@@ -14504,7 +14504,7 @@ var require_fetch = __commonJS({
                 status,
                 statusText,
                 headersList,
-                body: decoders.length ? pipeline2(this.body, ...decoders, (err) => {
+                body: decoders.length ? pipeline3(this.body, ...decoders, (err) => {
                   if (err) {
                     this.onError(err);
                   }
@@ -17077,13 +17077,13 @@ var require_frame = __commonJS({
     "use strict";
     var { maxUnsigned16Bit } = require_constants5();
     var BUFFER_SIZE = 16386;
-    var crypto2;
+    var crypto3;
     var buffer = null;
     var bufIdx = BUFFER_SIZE;
     try {
-      crypto2 = require("node:crypto");
+      crypto3 = require("node:crypto");
     } catch {
-      crypto2 = {
+      crypto3 = {
         // not full compatibility, but minimum.
         randomFillSync: function randomFillSync(buffer2, _offset, _size) {
           for (let i = 0; i < buffer2.length; ++i) {
@@ -17096,7 +17096,7 @@ var require_frame = __commonJS({
     function generateMask() {
       if (bufIdx === BUFFER_SIZE) {
         bufIdx = 0;
-        crypto2.randomFillSync(buffer ??= Buffer.allocUnsafe(BUFFER_SIZE), 0, BUFFER_SIZE);
+        crypto3.randomFillSync(buffer ??= Buffer.allocUnsafe(BUFFER_SIZE), 0, BUFFER_SIZE);
       }
       return [buffer[bufIdx++], buffer[bufIdx++], buffer[bufIdx++], buffer[bufIdx++]];
     }
@@ -17168,9 +17168,9 @@ var require_connection = __commonJS({
     var { Headers: Headers2, getHeadersList } = require_headers();
     var { getDecodeSplit } = require_util2();
     var { WebsocketFrameSend } = require_frame();
-    var crypto2;
+    var crypto3;
     try {
-      crypto2 = require("node:crypto");
+      crypto3 = require("node:crypto");
     } catch {
     }
     function establishWebSocketConnection(url, protocols, client, ws, onEstablish, options) {
@@ -17190,7 +17190,7 @@ var require_connection = __commonJS({
         const headersList = getHeadersList(new Headers2(options.headers));
         request.headersList = headersList;
       }
-      const keyValue = crypto2.randomBytes(16).toString("base64");
+      const keyValue = crypto3.randomBytes(16).toString("base64");
       request.headersList.append("sec-websocket-key", keyValue);
       request.headersList.append("sec-websocket-version", "13");
       for (const protocol of protocols) {
@@ -17220,7 +17220,7 @@ var require_connection = __commonJS({
             return;
           }
           const secWSAccept = response.headersList.get("Sec-WebSocket-Accept");
-          const digest = crypto2.createHash("sha1").update(keyValue + uid).digest("base64");
+          const digest = crypto3.createHash("sha1").update(keyValue + uid).digest("base64");
           if (secWSAccept !== digest) {
             failWebsocketConnection(ws, "Incorrect hash received in Sec-WebSocket-Accept header.");
             return;
@@ -18705,7 +18705,7 @@ ${value}`;
 var require_eventsource = __commonJS({
   "node_modules/undici/lib/web/eventsource/eventsource.js"(exports2, module2) {
     "use strict";
-    var { pipeline: pipeline2 } = require("node:stream");
+    var { pipeline: pipeline3 } = require("node:stream");
     var { fetching } = require_fetch();
     var { makeRequest } = require_request2();
     var { webidl } = require_webidl();
@@ -18865,7 +18865,7 @@ var require_eventsource = __commonJS({
               ));
             }
           });
-          pipeline2(
+          pipeline3(
             response.body.stream,
             eventSourceStream,
             (error2) => {
@@ -21212,6 +21212,7 @@ function escapeProperty(s) {
 }
 
 // node_modules/@actions/core/lib/file-command.js
+var crypto = __toESM(require("crypto"), 1);
 var fs = __toESM(require("fs"), 1);
 var os2 = __toESM(require("os"), 1);
 function issueFileCommand(command, message) {
@@ -21225,6 +21226,17 @@ function issueFileCommand(command, message) {
   fs.appendFileSync(filePath, `${toCommandValue(message)}${os2.EOL}`, {
     encoding: "utf8"
   });
+}
+function prepareKeyValueMessage(key, value) {
+  const delimiter3 = `ghadelimiter_${crypto.randomUUID()}`;
+  const convertedValue = toCommandValue(value);
+  if (key.includes(delimiter3)) {
+    throw new Error(`Unexpected input: name should not contain the delimiter "${delimiter3}"`);
+  }
+  if (convertedValue.includes(delimiter3)) {
+    throw new Error(`Unexpected input: value should not contain the delimiter "${delimiter3}"`);
+  }
+  return `${key}<<${delimiter3}${os2.EOL}${convertedValue}${os2.EOL}${delimiter3}`;
 }
 
 // node_modules/@actions/core/lib/core.js
@@ -23076,6 +23088,14 @@ function getInput(name, options) {
   }
   return val.trim();
 }
+function setOutput(name, value) {
+  const filePath = process.env["GITHUB_OUTPUT"] || "";
+  if (filePath) {
+    return issueFileCommand("OUTPUT", prepareKeyValueMessage(name, value));
+  }
+  process.stdout.write(os5.EOL);
+  issueCommand("set-output", { name }, toCommandValue(value));
+}
 function setFailed(message) {
   process.exitCode = ExitCode.Failure;
   error(message);
@@ -23088,6 +23108,9 @@ function debug(message) {
 }
 function error(message, properties = {}) {
   issueCommand("error", toCommandProperties(properties), message instanceof Error ? message.toString() : message);
+}
+function warning(message, properties = {}) {
+  issueCommand("warning", toCommandProperties(properties), message instanceof Error ? message.toString() : message);
 }
 function info(message) {
   process.stdout.write(message + os5.EOL);
@@ -23102,8 +23125,38 @@ function endGroup() {
 // src/main.ts
 var os7 = __toESM(require("node:os"));
 
+// src/types.ts
+var IMPLEMENTATION_NAMES = ["rakudo", "rakupp", "mutsu"];
+
+// src/inputs.ts
+function isImplementationName(value) {
+  return IMPLEMENTATION_NAMES.includes(value);
+}
+function parseInputs(raw) {
+  const name = raw.implementation.trim().toLowerCase() || "rakudo";
+  const implementation = name === "raku++" ? "rakupp" : name;
+  if (!isImplementationName(implementation)) {
+    throw new Error(
+      `Unknown implementation "${raw.implementation}". Supported implementations: ${IMPLEMENTATION_NAMES.join(", ")}`
+    );
+  }
+  const version = raw.version.trim();
+  const alias = raw.rakuVersion.trim();
+  if (version !== "" && alias !== "" && version !== alias) {
+    throw new Error(
+      `Inputs "version" ("${version}") and "raku-version" ("${alias}") disagree. "raku-version" is an alias for "version"; set only one.`
+    );
+  }
+  const value = version || alias;
+  if (value === "" || value === "latest") {
+    return { implementation, version: { kind: "latest" } };
+  }
+  const exact = implementation === "rakudo" ? value : value.replace(/^v/, "");
+  return { implementation, version: { kind: "exact", version: exact } };
+}
+
 // node_modules/@actions/tool-cache/lib/tool-cache.js
-var crypto = __toESM(require("crypto"), 1);
+var crypto2 = __toESM(require("crypto"), 1);
 var fs3 = __toESM(require("fs"), 1);
 
 // node_modules/@actions/tool-cache/lib/manifest.js
@@ -23227,7 +23280,7 @@ var IS_MAC = process.platform === "darwin";
 var userAgent = "actions/tool-cache";
 function downloadTool(url, dest, auth, headers) {
   return __awaiter8(this, void 0, void 0, function* () {
-    dest = dest || path5.join(_getTempDirectory(), crypto.randomUUID());
+    dest = dest || path5.join(_getTempDirectory(), crypto2.randomUUID());
     yield mkdirP(path5.dirname(dest));
     debug(`Downloading ${url}`);
     debug(`Destination ${dest}`);
@@ -23268,12 +23321,12 @@ function downloadToolAttempt(url, dest, auth, headers) {
       debug(`Failed to download from "${url}". Code(${response.message.statusCode}) Message(${response.message.statusMessage})`);
       throw err;
     }
-    const pipeline2 = util.promisify(stream.pipeline);
+    const pipeline3 = util.promisify(stream.pipeline);
     const responseMessageFactory = _getGlobal("TEST_DOWNLOAD_TOOL_RESPONSE_MESSAGE_FACTORY", () => response.message);
     const readStream = responseMessageFactory();
     let succeeded = false;
     try {
-      yield pipeline2(readStream, fs3.createWriteStream(dest));
+      yield pipeline3(readStream, fs3.createWriteStream(dest));
       debug("download complete");
       succeeded = true;
       return dest;
@@ -23424,7 +23477,7 @@ function cacheDir(sourceDir, tool, version, arch4) {
 function _createExtractFolder(dest) {
   return __awaiter8(this, void 0, void 0, function* () {
     if (!dest) {
-      dest = path5.join(_getTempDirectory(), crypto.randomUUID());
+      dest = path5.join(_getTempDirectory(), crypto2.randomUUID());
     }
     yield mkdirP(dest);
     return dest;
@@ -23463,8 +23516,95 @@ function _getGlobal(key, defaultValue) {
 }
 
 // src/installer.ts
-var import_node_fs = require("node:fs");
+var import_node_fs2 = require("node:fs");
 var path6 = __toESM(require("node:path"));
+
+// src/checksum.ts
+var import_node_crypto = require("node:crypto");
+var import_node_fs = require("node:fs");
+var import_promises = require("node:stream/promises");
+async function sha256File(file) {
+  const hash = (0, import_node_crypto.createHash)("sha256");
+  await (0, import_promises.pipeline)((0, import_node_fs.createReadStream)(file), hash);
+  return hash.digest("hex");
+}
+function parseChecksum(text, asset) {
+  for (const line of text.split(/\r?\n/)) {
+    const [, hex, file] = /^([0-9A-Fa-f]{64})(?:\s+\*?(.+))?$/.exec(line) ?? [];
+    if (hex !== void 0 && (file ?? asset) === asset) {
+      return hex.toLowerCase();
+    }
+  }
+  return null;
+}
+
+// src/github.ts
+async function latestTag(repo) {
+  const client = new HttpClient("setup-raku", [], { allowRedirects: false });
+  const res = await client.get(`https://github.com/${repo}/releases/latest`);
+  await res.readBody();
+  const location = res.message.headers.location ?? "";
+  const tag = /\/releases\/tag\/([^/?#]+)/.exec(location)?.[1];
+  if (tag === void 0) {
+    throw new Error(`Could not determine the latest release of ${repo}`);
+  }
+  return tag;
+}
+function githubImplementation(options) {
+  const { repo, binary, targets, roots } = options;
+  return {
+    async resolve(spec, { os: os8, arch: arch4 }) {
+      const target = targets[os8][arch4];
+      if (target === null) {
+        throw new Error(`${binary} has no build for ${os8} ${arch4}`);
+      }
+      const tag = spec.kind === "latest" ? await latestTag(repo) : `v${spec.version}`;
+      const base = `https://github.com/${repo}/releases/download/${tag}`;
+      const asset = options.asset(tag, target);
+      return {
+        version: tag.replace(/^v/, ""),
+        url: `${base}/${asset}`,
+        checksumUrl: `${base}/${options.checksum(tag, asset)}`,
+        roots
+      };
+    },
+    pathDirs: ["bin"],
+    rakuAliasTarget: binary,
+    versionArgs: ["--version"]
+  };
+}
+var rakupp = githubImplementation({
+  repo: "ash/rakupp",
+  binary: "rakupp",
+  targets: {
+    linux: {
+      x86_64: "rakupp-linux-x86_64.tar.gz",
+      arm64: "rakupp-linux-aarch64.tar.gz"
+    },
+    macos: {
+      x86_64: "rakupp-macos-universal.tar.gz",
+      arm64: "rakupp-macos-universal.tar.gz"
+    },
+    windows: { x86_64: "rakupp-windows-x64.zip", arm64: null }
+  },
+  asset: (_tag, target) => target,
+  checksum: (_tag, asset) => `${asset}.sha256`,
+  roots: ["rakupp"]
+  // the tarballs have this wrapper, the zip does not
+});
+var mutsu = githubImplementation({
+  repo: "tokuhirom/mutsu",
+  binary: "mutsu",
+  targets: {
+    linux: { x86_64: "linux-x64", arm64: "linux-arm64" },
+    macos: { x86_64: "macos-x64", arm64: "macos-arm64" },
+    windows: { x86_64: null, arm64: null }
+  },
+  asset: (tag, target) => `mutsu-${tag}-${target}.tar.gz`,
+  checksum: (tag) => `mutsu-${tag}-SHA256SUMS.txt`
+});
+
+// src/installer.ts
 async function getAllReleases() {
   const client = new HttpClient("setup-raku", [], {
     allowRetries: true,
@@ -23490,51 +23630,116 @@ async function getRelease(version, platform3, arch4) {
       return r1.build_rev < r2.build_rev ? 1 : -1;
     }
   });
-  return releases.length > 0 ? releases[0] : null;
+  return releases[0] ?? null;
 }
-async function getRaku(version, platform3, arch4) {
-  const release = await getRelease(version, platform3, arch4);
-  if (release === null) {
+var rakudo = {
+  async resolve(spec, { os: os8, arch: arch4 }) {
+    const release = await getRelease(
+      spec.kind === "latest" ? "latest" : spec.version,
+      os8 === "windows" ? "win" : os8,
+      arch4
+    );
+    if (release === null) {
+      return null;
+    }
+    const { ver, url } = release;
+    return {
+      version: ver,
+      url,
+      cacheVersion: `${ver}-0${release.build_rev}`,
+      // Archives up to 2020.10 unpack into a directory named after the archive.
+      roots: [
+        path6.basename(url).replace(/\.(tar\.gz|zip)$/, ""),
+        `rakudo-${ver}`
+      ]
+    };
+  },
+  // The second directory is where zef and scripts installed by zef live.
+  pathDirs: ["bin", "share/perl6/site/bin"],
+  versionArgs: ["-V"]
+};
+var implementations = {
+  rakudo,
+  rakupp,
+  mutsu
+};
+async function verifyChecksum(file, url, asset) {
+  const res = await new HttpClient("setup-raku").get(url);
+  const text = await res.readBody();
+  if (res.message.statusCode === 404) {
+    warning(`No checksum published at ${url}; skipping verification`);
+    return;
+  }
+  const expected = parseChecksum(text, asset);
+  const actual = await sha256File(file);
+  if (res.message.statusCode !== 200 || expected !== actual) {
     throw new Error(
-      `Failed to find rakudo for version "${version}" and platform "${platform3}"`
+      `SHA-256 of the download is ${actual}, but ${url} says ${expected}`
     );
   }
-  const url = release.url;
-  const ver = release.ver;
-  info(`Downloading rakudo ${ver} from ${url}`);
-  const downloadPath = await downloadTool(url);
-  info("Extracting archive");
-  let extPath;
-  if (platform3 === "win") {
-    extPath = await extractZip(downloadPath);
-  } else {
-    extPath = await extractTar(downloadPath);
-  }
-  let dirname4 = (url.split("/").pop() || "").replace(/\.(tar\.gz|zip)$/, "");
-  await import_node_fs.promises.access(path6.join(extPath, dirname4)).catch(() => {
-    dirname4 = `rakudo-${ver}`;
-  });
-  const versionWithBuildRev = `${ver}-0${release.build_rev}`;
-  const toolPath = await cacheDir(
-    path6.join(extPath, dirname4),
-    "rakudo",
-    versionWithBuildRev,
-    arch4
+  info(`Verified SHA-256 ${actual}`);
+}
+async function install(name, spec, platform3) {
+  const implementation = implementations[name];
+  const wanted = spec.kind === "latest" ? "latest" : spec.version;
+  const notFound = new Error(
+    `Failed to find ${name} for version "${wanted}" and platform "${platform3.os}" (${platform3.arch})`
   );
-  info(`Successfully installed rakudo into ${toolPath}`);
-  addPath(path6.join(toolPath, "bin"));
-  addPath(path6.join(toolPath, "share", "perl6", "site", "bin"));
+  const release = await implementation.resolve(spec, platform3);
+  if (release === null) {
+    throw notFound;
+  }
+  const { version, url } = release;
+  info(`Downloading ${name} ${version} from ${url}`);
+  const downloadPath = await downloadTool(url).catch((error2) => {
+    const missing = error2 instanceof HTTPError && error2.httpStatusCode === 404;
+    throw missing ? notFound : error2;
+  });
+  if (release.checksumUrl !== void 0) {
+    await verifyChecksum(downloadPath, release.checksumUrl, path6.basename(url));
+  }
+  info("Extracting archive");
+  const extPath = url.endsWith(".zip") ? await extractZip(downloadPath) : await extractTar(downloadPath);
+  const root = (release.roots ?? []).map((dir) => path6.join(extPath, dir)).find((dir) => (0, import_node_fs2.existsSync)(dir));
+  const toolPath = await cacheDir(
+    root ?? extPath,
+    name,
+    release.cacheVersion ?? version,
+    platform3.arch
+  );
+  const alias = implementation.rakuAliasTarget;
+  const exe = platform3.os === "windows" ? ".exe" : "";
+  const raku = path6.join(toolPath, "bin", `raku${exe}`);
+  if (alias !== void 0 && !(0, import_node_fs2.existsSync)(raku)) {
+    await (exe === "" ? import_node_fs2.promises.symlink(alias, raku) : import_node_fs2.promises.copyFile(path6.join(toolPath, "bin", alias + exe), raku));
+  }
+  info(`Successfully installed ${name} into ${toolPath}`);
+  for (const dir of implementation.pathDirs) {
+    addPath(path6.join(toolPath, dir));
+  }
+  return { version, toolPath };
 }
 
 // src/main.ts
 async function run() {
   try {
-    const version = getInput("raku-version") || "latest";
-    const platform3 = os7.platform() === "darwin" ? "macos" : os7.platform() === "win32" ? "win" : "linux";
-    const arch4 = os7.arch() === "arm64" ? "arm64" : "x86_64";
-    await getRaku(version, platform3, arch4);
-    startGroup("raku -V");
-    await exec("raku", ["-V"]);
+    const inputs = parseInputs({
+      implementation: getInput("implementation"),
+      version: getInput("version"),
+      rakuVersion: getInput("raku-version")
+    });
+    const platform3 = {
+      os: os7.platform() === "darwin" ? "macos" : os7.platform() === "win32" ? "windows" : "linux",
+      arch: os7.arch() === "arm64" ? "arm64" : "x86_64"
+    };
+    const name = inputs.implementation;
+    const { version, toolPath } = await install(name, inputs.version, platform3);
+    setOutput("implementation", name);
+    setOutput("version", version);
+    setOutput("path", toolPath);
+    const args = [...implementations[name].versionArgs];
+    startGroup(`raku ${args.join(" ")}`);
+    await exec("raku", args);
     endGroup();
   } catch (error2) {
     setFailed(error2 instanceof Error ? error2.message : String(error2));

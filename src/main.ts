@@ -1,9 +1,9 @@
 import * as core from "@actions/core";
 import * as exec from "@actions/exec";
-import { getImplementation } from "./implementations/index.js";
+import * as os from "node:os";
 import { parseInputs } from "./inputs.js";
-import { install } from "./installer.js";
-import { detectPlatform } from "./platform.js";
+import { implementations, install } from "./installer.js";
+import type { Platform } from "./types.js";
 
 export async function run(): Promise<void> {
   try {
@@ -12,20 +12,24 @@ export async function run(): Promise<void> {
       version: core.getInput("version"),
       rakuVersion: core.getInput("raku-version"),
     });
-    const implementation = getImplementation(inputs.implementation);
-    const { release, toolPath } = await install(
-      implementation,
-      inputs.version,
-      detectPlatform(),
-    );
-
-    core.setOutput("implementation", release.implementation);
-    core.setOutput("version", release.version);
+    const platform: Platform = {
+      os:
+        os.platform() === "darwin"
+          ? "macos"
+          : os.platform() === "win32"
+            ? "windows"
+            : "linux",
+      arch: os.arch() === "arm64" ? "arm64" : "x86_64",
+    };
+    const name = inputs.implementation;
+    const { version, toolPath } = await install(name, inputs.version, platform);
+    core.setOutput("implementation", name);
+    core.setOutput("version", version);
     core.setOutput("path", toolPath);
 
-    const banner = ["raku", ...implementation.versionArgs].join(" ");
-    core.startGroup(banner);
-    await exec.exec("raku", [...implementation.versionArgs]);
+    const args = [...implementations[name].versionArgs];
+    core.startGroup(`raku ${args.join(" ")}`);
+    await exec.exec("raku", args);
     core.endGroup();
   } catch (error: unknown) {
     core.setFailed(error instanceof Error ? error.message : String(error));

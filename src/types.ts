@@ -10,97 +10,38 @@ export interface Platform {
 }
 
 /** Every OS/arch pair must be listed; `null` marks an unsupported pair. */
-export type PlatformTable<T> = Readonly<
-  Record<Os, Readonly<Record<Arch, T | null>>>
->;
+export type PlatformTable<T> = Record<Os, Record<Arch, T | null>>;
 
 export type VersionSpec =
   | { readonly kind: "latest" }
   | { readonly kind: "exact"; readonly version: string };
 
-export type ArchiveFormat = "tar.gz" | "zip";
-
-export type ChecksumSource =
-  /** No checksum is published. */
-  | { readonly kind: "none" }
-  /** A file holding the SHA-256 of one asset, e.g. `<asset>.sha256`. */
-  | { readonly kind: "single-file"; readonly url: string }
-  /** A `sha256sum`-style file with one line per asset. */
-  | {
-      readonly kind: "sums-file";
-      readonly url: string;
-      readonly asset: string;
-    };
-
-export interface ResolvedRelease<
-  N extends ImplementationName = ImplementationName,
-> {
-  readonly implementation: N;
-  /** Concrete version, reported in the `version` output. */
+export interface ResolvedRelease {
+  /** Concrete version, e.g. what "latest" resolved to. */
   readonly version: string;
-  /** Version key used in the tool cache. */
-  readonly cacheVersion: string;
+  /** Archive to download: a .zip, or else a .tar.gz. */
   readonly url: string;
-  readonly archive: ArchiveFormat;
-  readonly checksum: ChecksumSource;
+  /** Version key in the tool cache. Defaults to `version`. */
+  readonly cacheVersion?: string;
+  /** Where the SHA-256 of the archive is published, if anywhere. */
+  readonly checksumUrl?: string;
+  /**
+   * Directories in the archive that may hold the installation; the first one
+   * that exists is used. Defaults to the top of the archive.
+   */
+  readonly roots?: readonly string[];
 }
 
-export interface Implementation<
-  N extends ImplementationName = ImplementationName,
-> {
-  readonly name: N;
-  /**
-   * Find the release to download.
-   * Throws UnsupportedPlatformError or VersionNotFoundError.
-   */
-  resolve(spec: VersionSpec, platform: Platform): Promise<ResolvedRelease<N>>;
-  /** The directory inside the extracted archive that is the install root. */
-  locateRoot(
-    extractedDir: string,
-    release: ResolvedRelease<N>,
-  ): Promise<string>;
-  /** Directories to add to PATH, as path segments below the install root. */
-  readonly pathDirs: readonly [
-    readonly string[],
-    ...(readonly (readonly string[])[]),
-  ];
-  /**
-   * Name of the native executable, in the first PATH directory, that gets a
-   * `raku` alias. `null` when the implementation already ships `raku`.
-   */
-  readonly rakuAliasTarget: string | null;
-  /** Arguments passed to `raku` to print the version after installing. */
+export interface Implementation {
+  /** Find the release to download; `null` if there is no such version. */
+  resolve(
+    spec: VersionSpec,
+    platform: Platform,
+  ): Promise<ResolvedRelease | null>;
+  /** Directories to add to PATH, relative to the installation. */
+  readonly pathDirs: readonly string[];
+  /** Executable in bin/ to alias as `raku`, unless `raku` is already shipped. */
+  readonly rakuAliasTarget?: string;
+  /** Arguments that make `raku` print its version. */
   readonly versionArgs: readonly string[];
-}
-
-export class UnsupportedPlatformError extends Error {
-  constructor(
-    readonly implementation: ImplementationName,
-    readonly platform: Platform,
-    detail?: string,
-  ) {
-    super(
-      `${implementation} is not available for ${platform.os} ${platform.arch}` +
-        (detail === undefined ? "" : `: ${detail}`),
-    );
-    this.name = "UnsupportedPlatformError";
-  }
-}
-
-export class VersionNotFoundError extends Error {
-  constructor(
-    readonly implementation: ImplementationName,
-    readonly spec: VersionSpec,
-    readonly platform: Platform,
-  ) {
-    super(
-      `Failed to find ${implementation} for version "${describeVersionSpec(spec)}" ` +
-        `and platform "${platform.os}" (${platform.arch})`,
-    );
-    this.name = "VersionNotFoundError";
-  }
-}
-
-export function describeVersionSpec(spec: VersionSpec): string {
-  return spec.kind === "latest" ? "latest" : spec.version;
 }
